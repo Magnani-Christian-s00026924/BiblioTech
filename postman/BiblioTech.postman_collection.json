@@ -1,0 +1,2923 @@
+{
+  "info": {
+    "_postman_id": "aab41cc9-97d1-447a-8805-3759231e3a97",
+    "name": "BiblioTech API",
+    "description": "Collection delle API di **BiblioTech** — progetto d'esame Back End, EPICODE.\n\nC'è una richiesta per ogni endpoint, divise in cartelle per risorsa, più una cartella finale con gli errori attesi.\n\n---\n\n## Come si usa\n\n**1.** Avvia l'applicazione. Risponde su `http://localhost:3001`.\n\n**2.** Apri `00 - Auth` → **Login ADMIN** → *Send*. Nella risposta copia il valore di `accessToken`.\n\n**3.** Tasto destro sulla collection → *Edit* → scheda **Variables** → incolla il token nella variabile `token`, colonna *Current value* → *Save*.\n\n**4.** Da qui in poi tutte le richieste sono autenticate: la collection invia da sola l'header `Authorization: Bearer {{token}}`.\n\nPer provare i permessi di un altro ruolo, rifai il login con un altro utente e sostituisci il token.\n\n---\n\n## Le variabili\n\n| Variabile | Cosa contiene |\n|---|---|\n| `baseUrl` | `http://localhost:3001` |\n| `token` | il token copiato dopo il login |\n| gli altri (`categoryId`, `bookId`, `loanId`…) | gli id delle risorse su cui stai lavorando |\n\nGli id si riempiono a mano: crei una risorsa, copi il suo `id` dalla risposta, lo incolli nella variabile. Le richieste che lo usano lo riprendono da lì.\n\n---\n\n## Utenti di prova\n\nPassword per tutti: `Password1`\n\n| Email | Ruolo |\n|---|---|\n| admin@bibliotech.it | ADMIN |\n| laura@bibliotech.it | LIBRARIAN |\n| marco@bibliotech.it | LIBRARIAN |\n| mario@example.it | MEMBER |\n| lucia@example.it | MEMBER |\n| paolo@example.it | MEMBER |\n| sara@example.it | MEMBER |\n\n---\n\n## Autenticazione e ruoli\n\nTutti gli endpoint richiedono il token, **tranne** `/auth/register` e `/auth/login`.\n\nOgni richiesta indica nella propria descrizione il ruolo che serve: utente autenticato, LIBRARIAN o ADMIN.\n\n---\n\n## Note\n\n- Le tre richieste di upload (avatar, copertina, foto autore) richiedono di scegliere un file prima di inviare.\n- `GET /media/books/lookup` e `POST /media/books/from-isbn` interrogano Google Books e Open Library: se le API esterne non rispondono, la risposta corretta è 502; se l'ISBN non esiste su nessuna delle due, è 404.\n- `POST /auth/register` funziona la prima volta; rilanciandola risponde 400, perché quell'email è già registrata.\n- La cartella `12 - Errori attesi` contiene richieste che **devono fallire**: servono a mostrare che gli errori sono gestiti.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 - Auth",
+      "description": "Registrazione e login. Da eseguire per prima: i login salvano i token nelle variabili.",
+      "item": [
+        {
+          "name": "Register (nuovo utente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Anna\",\n  \"lastName\": \"Tester\",\n  \"email\": \"nuovo.utente@example.it\",\n  \"password\": \"Password1\",\n  \"birthDate\": \"1995-04-12\",\n  \"phoneNumber\": \"3331122334\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registrazione pubblica. Il ruolo non si puo' passare nel body: lo decide il server (MEMBER). L'email viene generata al volo cosi' la collection si puo' rilanciare quante volte si vuole."
+          },
+          "response": []
+        },
+        {
+          "name": "Login ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bibliotech.it\",\n  \"password\": \"Password1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Salva il token in il token di un ADMIN e anche in {{token}}, che e' quello usato di default dalla collection."
+          },
+          "response": []
+        },
+        {
+          "name": "Login LIBRARIAN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"laura@bibliotech.it\",\n  \"password\": \"Password1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login MEMBER (Mario)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mario@example.it\",\n  \"password\": \"Password1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Users",
+      "description": "Profilo personale (/me) e gestione utenti riservata allo staff.",
+      "item": [
+        {
+          "name": "GET /users/me - il mio profilo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nL'utente arriva da @AuthenticationPrincipal, non da un id nell'URL: l'identita' la dice il token."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /users/me - aggiorna profilo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Anna\",\n  \"lastName\": \"Ferrari\",\n  \"birthDate\": \"1995-04-12\",\n  \"phoneNumber\": \"3339988776\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nUpdateProfileDTO non contiene email, password, ruolo ne' stato: non si cambiano da qui."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /users/me/password - cambio password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Password1\",\n  \"newPassword\": \"Password2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nRichiede la password attuale. Risponde 204 No Content: non c'e' niente da restituire."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /users/me/avatar - upload avatar",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "avatar"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Immagine, max 5MB. Scegli un file prima di inviare."
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nmultipart/form-data verso Cloudinary. Va scelto un file a mano: Postman non puo' allegarlo da solo."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /users - elenco (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users?page=0&size=10&sortBy=lastName",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "lastName"
+                },
+                {
+                  "key": "role",
+                  "value": "MEMBER",
+                  "disabled": true,
+                  "description": "Filtro opzionale: MEMBER, LIBRARIAN, ADMIN"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nPaginato. Solo LIBRARIAN e ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /users/{userId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /users/{userId}/role - cambia ruolo (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/role?role=LIBRARIAN",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}",
+                "role"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "LIBRARIAN"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: ADMIN.**\n\nPromozione di ruolo: la puo' fare solo un ADMIN. Il ruolo si passa come query param, non nel corpo: non e' un dato che l'utente puo' suggerire su di se'."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /users/{userId}/active - disattiva (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/active?active=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}",
+                "active"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "false"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: ADMIN.**\n\nDisattivazione logica: l'utente resta nel database ma non puo' piu' autenticarsi ne' prendere prestiti."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /users/{userId}/active - riattiva (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/active?active=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}",
+                "active"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: ADMIN.**"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Categories",
+      "description": "CRUD completo. Lettura pubblica, scrittura riservata allo staff.",
+      "item": [
+        {
+          "name": "GET /categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories?page=0&size=10&sortBy=name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "name"
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /categories - crea (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fantascienza\",\n  \"description\": \"Romanzi e racconti di fantascienza\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /categories/{categoryId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /categories/{categoryId} - modifica",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fantascienza\",\n  \"description\": \"Descrizione aggiornata\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /categories/{categoryId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "{{categoryId}}"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\n204 No Content. Una categoria con media collegati non si puo' cancellare: per questo ne creiamo una apposta."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Branches",
+      "description": "Le sedi, con indirizzo come oggetto @Embeddable.",
+      "item": [
+        {
+          "name": "GET /branches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/branches?page=0&size=10&sortBy=name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "name"
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /branches/by-city/{city}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/branches/by-city/Milano",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches",
+                "by-city",
+                "Milano"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nDerived query su un campo dell'@Embeddable Address: findByAddress_CityIgnoreCase."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /branches - crea (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/branches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sede Garibaldi\",\n  \"address\": {\n    \"street\": \"Via Garibaldi 12\",\n    \"city\": \"Bologna\",\n    \"postalCode\": \"40100\",\n    \"province\": \"BO\"\n  },\n  \"phoneNumber\": \"0510000000\",\n  \"email\": \"garibaldi@bibliotech.it\",\n  \"openingTime\": \"09:00:00\",\n  \"closingTime\": \"19:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nL'indirizzo e' un oggetto annidato (@Embeddable Address) validato con @Valid."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /branches/{branchId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/branches/{{branchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches",
+                "{{branchId}}"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /branches/{branchId} - modifica",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/branches/{{branchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches",
+                "{{branchId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sede Garibaldi\",\n  \"address\": {\n    \"street\": \"Via Garibaldi 14\",\n    \"city\": \"Bologna\",\n    \"postalCode\": \"40121\",\n    \"province\": \"BO\"\n  },\n  \"phoneNumber\": \"0510000001\",\n  \"email\": \"garibaldi@bibliotech.it\",\n  \"openingTime\": \"08:30:00\",\n  \"closingTime\": \"20:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /branches/{branchId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/branches/{{branchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches",
+                "{{branchId}}"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Authors",
+      "description": "Gli autori, con upload della foto su Cloudinary.",
+      "item": [
+        {
+          "name": "GET /authors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/authors?page=0&size=10&sortBy=lastName",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "authors"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "lastName"
+                },
+                {
+                  "key": "lastName",
+                  "value": "cal",
+                  "disabled": true,
+                  "description": "Ricerca parziale, case insensitive"
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /authors - crea (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/authors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "authors"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Marco\",\n  \"lastName\": \"Benedetti\",\n  \"biography\": \"Scrittore e saggista, autore di romanzi storici\",\n  \"birthDate\": \"1960-06-01\",\n  \"nationality\": \"Italiana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /authors/{authorId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/authors/{{authorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "authors",
+                "{{authorId}}"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /authors/{authorId} - modifica",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/authors/{{authorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "authors",
+                "{{authorId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Marco\",\n  \"lastName\": \"Benedetti\",\n  \"biography\": \"Biografia aggiornata\",\n  \"birthDate\": \"1960-06-01\",\n  \"nationality\": \"Italiana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /authors/{authorId}/photo - upload foto",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/authors/{{authorId}}/photo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "authors",
+                "{{authorId}}",
+                "photo"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Immagine, max 5MB."
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /authors/{authorId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/authors/{{authorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "authors",
+                "{{authorId}}"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Media",
+      "description": "Il catalogo: libri, film e riviste come sottotipi di Media (ereditarieta' JOINED), ricerca con filtri combinabili, upload copertina e creazione da ISBN tramite API esterna.",
+      "item": [
+        {
+          "name": "POST /media/books - crea libro (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/books",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "books"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cronache dal nord\",\n  \"publicationYear\": 2001,\n  \"description\": \"Romanzo d'esordio ambientato in Scandinavia\",\n  \"language\": \"Italiano\",\n  \"totalCopies\": 3,\n  \"categoryId\": \"{{categoryId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"isbn\": \"978-8807889929\",\n  \"pageCount\": 320,\n  \"publisher\": \"Nord Edizioni\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nSottotipo Book dell'entita' astratta Media (ereditarieta' JOINED): titolo, anno e copie stanno in media, isbn e pagine in books."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /media/books/{mediaId} - modifica libro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/books/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "books",
+                "{{bookId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cronache dal nord (seconda edizione)\",\n  \"publicationYear\": 2001,\n  \"description\": \"Romanzo d'esordio ambientato in Scandinavia\",\n  \"language\": \"Italiano\",\n  \"totalCopies\": 3,\n  \"categoryId\": \"{{categoryId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"isbn\": \"978-8807889929\",\n  \"pageCount\": 320,\n  \"publisher\": \"Nord Edizioni\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /media/movies - crea film (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/movies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "movies"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Il grande viaggio\",\n  \"publicationYear\": 2010,\n  \"description\": \"Road movie attraverso l'Europa\",\n  \"language\": \"Inglese\",\n  \"totalCopies\": 2,\n  \"categoryId\": \"{{categoryId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"durationMinutes\": 148,\n  \"format\": \"BLU_RAY\",\n  \"minimumAge\": 13\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nformat e' l'enum MediaFormat: DVD, BLU_RAY, VHS."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /media/movies/{mediaId} - modifica film",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/movies/{{movieId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "movies",
+                "{{movieId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Il grande viaggio\",\n  \"publicationYear\": 2010,\n  \"description\": \"Descrizione aggiornata\",\n  \"language\": \"Inglese\",\n  \"totalCopies\": 2,\n  \"categoryId\": \"{{categoryId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"durationMinutes\": 150,\n  \"format\": \"DVD\",\n  \"minimumAge\": 13\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /media/magazines - crea rivista (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/magazines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "magazines"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Scienza Oggi\",\n  \"publicationYear\": 2026,\n  \"description\": \"Mensile di divulgazione scientifica\",\n  \"language\": \"Italiano\",\n  \"totalCopies\": 4,\n  \"categoryId\": \"{{categoryId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"issn\": \"2039-4471\",\n  \"issueNumber\": 12,\n  \"periodicity\": \"MONTHLY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nperiodicity e' l'enum Periodicity: DAILY, WEEKLY, BIWEEKLY, MONTHLY, QUARTERLY, ANNUAL."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /media/magazines/{mediaId} - modifica rivista",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/magazines/{{magazineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "magazines",
+                "{{magazineId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Scienza Oggi\",\n  \"publicationYear\": 2026,\n  \"description\": \"Numero aggiornato\",\n  \"language\": \"Italiano\",\n  \"totalCopies\": 4,\n  \"categoryId\": \"{{categoryId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"issn\": \"2039-4471\",\n  \"issueNumber\": 13,\n  \"periodicity\": \"MONTHLY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /media - ricerca nel catalogo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media?page=0&size=10&sortBy=title",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "title"
+                },
+                {
+                  "key": "title",
+                  "value": "rampante",
+                  "description": "Ricerca parziale nel titolo, case insensitive",
+                  "disabled": true
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "disabled": true,
+                  "description": "Filtro per categoria"
+                },
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}",
+                  "disabled": true,
+                  "description": "Filtro per sede"
+                },
+                {
+                  "key": "onlyAvailable",
+                  "value": "true",
+                  "disabled": true,
+                  "description": "Solo con copie disponibili"
+                },
+                {
+                  "key": "type",
+                  "value": "BOOK",
+                  "disabled": true,
+                  "description": "BOOK, MOVIE o MAGAZINE - usa TYPE() in JPQL"
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nEndpoint di ricerca: titolo, categoria, sede, disponibilita' e tipo, tutti combinabili e tutti opzionali. La query usa JOIN FETCH su categoria e sede per evitare il problema N+1."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /media - solo i libri (TYPE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media?type=BOOK&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "BOOK"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nQuery polimorfica: TYPE(m) = Book.class. Il controller riceve l'enum MediaKind e il service lo traduce in classe."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /media - solo i film",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media?type=MOVIE&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "MOVIE"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /media - solo le riviste",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media?type=MAGAZINE&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "MAGAZINE"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /media/{mediaId} - dettaglio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "{{bookId}}"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nRisponde con il DTO del sottotipo giusto: BookResponseDTO, MovieResponseDTO o MagazineResponseDTO."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /media/books/lookup - cerca ISBN su API esterna",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media/books/lookup?isbn=9788804668237",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "books",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "isbn",
+                  "value": "9788804668237"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nInterroga Google Books; se non risponde, ricade su Open Library. Se tutte e due falliscono la risposta e' 502, che e' il comportamento corretto, non un bug."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /media/books/from-isbn - crea libro da ISBN",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media/books/from-isbn?isbn=9788806219963&categoryId={{categoryId}}&branchId={{branchId}}&totalCopies=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "books",
+                "from-isbn"
+              ],
+              "query": [
+                {
+                  "key": "isbn",
+                  "value": "9788806219963"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "branchId",
+                  "value": "{{branchId}}"
+                },
+                {
+                  "key": "totalCopies",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nScarica titolo, autore, pagine e copertina dall'API esterna e salva il libro. Se l'ISBN e' gia' in catalogo risponde 400, se le API esterne non rispondono 502."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /media/{mediaId}/cover - upload copertina",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media/{{bookId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "{{bookId}}",
+                "cover"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Immagine, max 5MB."
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /media/{mediaId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "{{bookId}}"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nUn media con prestiti attivi non si puo' cancellare: per questo ne creiamo uno apposta."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Contributions",
+      "description": "Il collegamento fra media e autori, con ruolo e ordine di visualizzazione.",
+      "item": [
+        {
+          "name": "POST /media/{mediaId}/contributions - collega un autore",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/{{bookId}}/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "{{bookId}}",
+                "contributions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": \"{{authorId}}\",\n  \"role\": \"AUTHOR\",\n  \"displayOrder\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nAl posto di una @ManyToMany c'e' un'entita' di collegamento con dei dati suoi: il ruolo (AUTHOR, CO_AUTHOR, DIRECTOR, SCREENWRITER, TRANSLATOR, ILLUSTRATOR, EDITOR) e l'ordine di visualizzazione. Una @ManyToMany non potrebbe tenerli."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /media/{mediaId}/contributions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media/{{bookId}}/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "{{bookId}}",
+                "contributions"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /media/{mediaId}/contributions/{contributionId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/media/{{bookId}}/contributions/{{contributionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "{{bookId}}",
+                "contributions",
+                "{{contributionId}}"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - Loans",
+      "description": "Prestiti: registrazione, rinnovo, restituzione e smarrimento.",
+      "item": [
+        {
+          "name": "POST /loans - registra prestito (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{memberId}}\",\n  \"mediaId\": \"{{bookId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nIl prestito lo registra il bibliotecario, non l'utente: per questo userId sta nel body. Regole applicate: utente attivo, copia disponibile, massimo 5 prestiti attivi, niente doppioni dello stesso titolo."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /loans - elenco con filtri (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/loans?page=0&size=10&sortBy=loanDate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "loanDate"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{memberId}}",
+                  "disabled": true,
+                  "description": "Filtro per utente"
+                },
+                {
+                  "key": "mediaId",
+                  "value": "{{bookId}}",
+                  "disabled": true,
+                  "description": "Filtro per media"
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "disabled": true,
+                  "description": "ACTIVE, RETURNED, OVERDUE, LOST"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /loans/me - i miei prestiti",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/loans/me?page=0&size=10&sortBy=loanDate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "loanDate"
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nNessun userId: l'utente lo dice il token."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /loans/{loanId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/loans/{{loanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans",
+                "{{loanId}}"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nUn member vede solo i propri prestiti; lo staff li vede tutti. Il controllo e' in OwnershipChecker."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /loans/{loanId}/renew - rinnovo",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/loans/{{loanId}}/renew",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans",
+                "{{loanId}}",
+                "renew"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nSi rinnova solo un prestito ACTIVE, non scaduto e con meno di 2 rinnovi alle spalle."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /loans/{loanId}/return - restituzione (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/loans/{{loanId}}/return",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans",
+                "{{loanId}}",
+                "return"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nRimette la copia a disposizione, crea la sanzione se c'e' ritardo (0,50 euro al giorno) e fa passare a READY la prima prenotazione in coda."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /loans/{loanId}/lost - dichiara smarrito (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/loans/{{loanId}}/lost",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans",
+                "{{loanId}}",
+                "lost"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nLa copia esce dal catalogo: totalCopies scende di uno e non torna mai disponibile, e viene emessa una sanzione forfettaria di 20 euro a titolo di rimborso. Una seconda chiamata risponde 400: senza quel controllo le copie calerebbero due volte."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - Reservations",
+      "description": "Prenotazioni con coda: si prenota solo cio' che e' tutto in prestito. Questa cartella mette in scena il ciclo intero, dalla coda al ritiro.",
+      "item": [
+        {
+          "name": "POST /reservations - prenota (member)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mediaId\": \"{{bookId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nSi prenota per se' stessi: nel body c'e' solo il media. Se ci sono copie libere la risposta e' 400 (non ha senso prenotare cio' che puoi prendere subito)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /reservations - elenco (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations?page=0&size=10&sortBy=reservedAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "reservedAt"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{memberId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "mediaId",
+                  "value": "{{bookId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "disabled": true,
+                  "description": "PENDING, READY, FULFILLED, CANCELLED, EXPIRED"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /reservations/me - le mie prenotazioni",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/me?page=0&size=10&sortBy=reservedAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "reservedAt"
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /reservations/{reservationId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /reservations/{reservationId}/fulfill - ritiro (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/fulfill",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "fulfill"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nTrasforma la prenotazione in prestito: risponde 201 con il prestito appena creato."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /reservations/{reservationId}/cancel - annulla",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservations/{{reservationId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                "{{reservationId}}",
+                "cancel"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nAnnullando una prenotazione la coda viene rinumerata: chi stava dietro avanza."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 - Reviews",
+      "description": "Recensioni con voto da 1 a 5 e media calcolata dal database.",
+      "item": [
+        {
+          "name": "POST /reviews - scrivi recensione (member)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mediaId\": \"{{bookId}}\",\n  \"rating\": 5,\n  \"comment\": \"Scrittura asciutta e trama solida, letto tutto d'un fiato\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nSi recensisce in prima persona: nel body non c'e' userId. Voto da 1 a 5; una sola recensione per utente e media."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /reviews - elenco con filtri",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reviews?page=0&size=10&sortBy=createdAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{memberId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "mediaId",
+                  "value": "{{bookId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /reviews/me - le mie recensioni",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/me?page=0&size=10&sortBy=createdAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /reviews/{reviewId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /reviews/average/{mediaId} - media voti",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/average/{{bookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "average",
+                "{{bookId}}"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nAggregazione AVG(rating) calcolata dal database, non in Java."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /reviews/{reviewId} - modifica la mia recensione",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mediaId\": \"{{bookId}}\",\n  \"rating\": 4,\n  \"comment\": \"Commento aggiornato dalla collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nSi modifica solo la propria recensione: lo staff puo' intervenire su tutte (OwnershipChecker)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /reviews/{reviewId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10 - Fines",
+      "description": "Sanzioni: elenco, totale dovuto, incasso e condono. Nascono da sole quando un prestito viene restituito in ritardo, non c'e' un endpoint per crearle.",
+      "item": [
+        {
+          "name": "GET /fines - elenco con filtri (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fines?page=0&size=10&sortBy=issuedAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fines"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "issuedAt"
+                },
+                {
+                  "key": "userId",
+                  "value": "{{memberId}}",
+                  "disabled": true,
+                  "description": "Filtro per utente"
+                },
+                {
+                  "key": "status",
+                  "value": "UNPAID",
+                  "disabled": true,
+                  "description": "UNPAID, PAID, WAIVED"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nSalva l'id delle sanzioni ancora da pagare, che le due richieste successive useranno. Le sanzioni nascono dalla restituzione in ritardo (0,50 euro al giorno, calcolati in LoanService.returnLoan): l'API non ha un endpoint per crearle a mano. Se la collection gira due volte di fila sullo stesso database le sanzioni del seed risultano gia' incassate, e le richieste di incasso e condono rispondono 400."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /fines/{fineId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fines/{{fineId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fines",
+                "{{fineId}}"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /fines/me - le mie sanzioni",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fines/me?page=0&size=10&sortBy=issuedAt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fines",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "issuedAt"
+                },
+                {
+                  "key": "status",
+                  "value": "UNPAID",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /fines/me/total-unpaid - quanto devo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fines/me/total-unpaid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fines",
+                "me",
+                "total-unpaid"
+              ]
+            },
+            "description": "**Serve un utente autenticato** (qualunque ruolo).\n\nSUM(amount) sulle sole sanzioni UNPAID, calcolata dal database."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /fines/total-unpaid/{userId} - debito di un utente (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fines/total-unpaid/{{memberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fines",
+                "total-unpaid",
+                "{{memberId}}"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /fines/{fineId}/pay - incassa (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fines/{{fineId}}/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fines",
+                "{{fineId}}",
+                "pay"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nSi paga solo una sanzione UNPAID: su una gia' pagata o condonata la risposta e' 400."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /fines/{fineId}/waive - condona (solo ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fines/{{fineId}}/waive?reason=Annullata per errore di registrazione",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fines",
+                "{{fineId}}",
+                "waive"
+              ],
+              "query": [
+                {
+                  "key": "reason",
+                  "value": "Annullata per errore di registrazione",
+                  "description": "Motivo del condono, facoltativo"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: ADMIN.**\n\nCondonare e' l'unica operazione sulle sanzioni riservata ad ADMIN: annulla un debito, un bibliotecario non puo' farlo."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11 - Stats",
+      "description": "Query avanzate: aggregazioni, GROUP BY, HAVING e una native query. Solo staff.",
+      "item": [
+        {
+          "name": "GET /stats/catalogue - fotografia del catalogo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/catalogue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "catalogue"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nConteggi per tipo con TYPE() e somma delle copie. Tutto il controller e' @PreAuthorize a livello di classe."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /stats/loans-by-status - prestiti per stato",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/loans-by-status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "loans-by-status"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nGROUP BY sullo stato con constructor expression: il DTO lo costruisce il database."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /stats/most-borrowed - i piu' prestati",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/most-borrowed?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "most-borrowed"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nGROUP BY + ORDER BY COUNT(l) DESC, con Pageable usato come LIMIT."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /stats/top-borrowers - lettori piu' attivi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/top-borrowers?limit=5&minLoans=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "top-borrowers"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "minLoans",
+                  "value": "1",
+                  "description": "Soglia HAVING: esclude chi ha meno prestiti di tanti"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /stats/rating-by-category - voto medio per categoria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/rating-by-category?minReviews=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "rating-by-category"
+              ],
+              "query": [
+                {
+                  "key": "minReviews",
+                  "value": "1",
+                  "description": "HAVING COUNT(r) >= n: una media su una sola recensione non dice nulla"
+                }
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nAVG + GROUP BY + HAVING. HAVING filtra dopo il raggruppamento, WHERE prima."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /stats/overdue-loans - prestiti da sollecitare",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/overdue-loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "overdue-loans"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nJOIN FETCH su utente e media (una query sola) e filtro sugli stati ACTIVE e OVERDUE: una copia dichiarata smarrita non si sollecita."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /stats/monthly-fines - sanzioni mese per mese",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/monthly-fines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "monthly-fines"
+              ]
+            },
+            "description": "**Ruolo richiesto: LIBRARIAN o ADMIN.**\n\nNative query: DATE_TRUNC e TO_CHAR sono funzioni di PostgreSQL che JPQL non conosce."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12 - Errori attesi",
+      "description": "Tutti i casi d'errore gestiti dal @RestControllerAdvice. Queste richieste devono fallire: e' il loro scopo.",
+      "item": [
+        {
+          "name": "401 - nessun token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Il JwtFilter blocca la richiesta prima del controller. L'eccezione passa dal @RestControllerAdvice grazie all'HandlerExceptionResolver iniettato nel filtro."
+          },
+          "response": []
+        },
+        {
+          "name": "401 - token malformato",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer non.e.un.token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "401 - password sbagliata",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bibliotech.it\",\n  \"password\": \"PasswordSbagliata1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Il messaggio non dice se l'email esiste: non si regalano informazioni a chi prova le credenziali."
+          },
+          "response": []
+        },
+        {
+          "name": "403 - member che prova a creare una categoria",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Non dovrei riuscirci\",\n  \"description\": \"Test di autorizzazione\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Esegui con il token di un MEMBER.**\n\nAutenticato ma non autorizzato: il token e' valido, il ruolo no. Lo blocca @PreAuthorize, e AccessDeniedException diventa 403 nel @RestControllerAdvice."
+          },
+          "response": []
+        },
+        {
+          "name": "403 - member sulle statistiche",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/catalogue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "catalogue"
+              ]
+            },
+            "description": "**Esegui con il token di un MEMBER.**"
+          },
+          "response": []
+        },
+        {
+          "name": "403 - bibliotecario che prova a condonare",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fines/{{fineId}}/waive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fines",
+                "{{fineId}}",
+                "waive"
+              ]
+            },
+            "description": "**Esegui con il token di un LIBRARIAN.**\n\nIl condono e' riservato ad ADMIN: hasAuthority('ADMIN'), non hasAnyAuthority."
+          },
+          "response": []
+        },
+        {
+          "name": "404 - id inesistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            },
+            "description": "**Esegui con il token di un MEMBER.**"
+          },
+          "response": []
+        },
+        {
+          "name": "400 - id che non e' un UUID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/non-un-uuid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "non-un-uuid"
+              ]
+            },
+            "description": "**Esegui con il token di un MEMBER.**\n\nMethodArgumentTypeMismatchException: Spring non riesce a convertire il path variable. Senza handler sarebbe 500."
+          },
+          "response": []
+        },
+        {
+          "name": "400 - validazione, piu' campi sbagliati",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"A\",\n  \"lastName\": \"\",\n  \"email\": \"non-e-una-email\",\n  \"password\": \"corta\",\n  \"birthDate\": \"2030-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "MethodArgumentNotValidException: la risposta contiene la mappa campo -> messaggio, con i messaggi delle annotazioni di Jakarta Validation."
+          },
+          "response": []
+        },
+        {
+          "name": "400 - JSON malformato",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@bibliotech.it\", \"password\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "HttpMessageNotReadableException: il body non e' JSON valido."
+          },
+          "response": []
+        },
+        {
+          "name": "400 - enum inesistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/media/movies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "media",
+                "movies"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Formato sbagliato\",\n  \"totalCopies\": 1,\n  \"categoryId\": \"{{categoryId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"durationMinutes\": 100,\n  \"format\": \"LASERDISC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Esegui con il token di un LIBRARIAN.**\n\nIl messaggio elenca i valori ammessi, letti dall'eccezione di Jackson (InvalidFormatException)."
+          },
+          "response": []
+        },
+        {
+          "name": "400 - campo di ordinamento inesistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories?sortBy=campoCheNonEsiste",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "campoCheNonEsiste"
+                }
+              ]
+            },
+            "description": "**Esegui con il token di un MEMBER.**\n\nPropertyReferenceException da Spring Data: l'entita' non ha quel campo."
+          },
+          "response": []
+        },
+        {
+          "name": "400 - regola di dominio violata (doppio prestito)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/loans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loans"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{memberId}}\",\n  \"mediaId\": \"{{bookId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Esegui con il token di un LIBRARIAN.**\n\nNon e' un errore tecnico ma una regola della biblioteca: BadRequestException dal service. Lanciala due volte di fila per vedere il messaggio sul doppio prestito."
+          },
+          "response": []
+        },
+        {
+          "name": "400 - email gia' registrata",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Mario\",\n  \"lastName\": \"Rossi\",\n  \"email\": \"admin@bibliotech.it\",\n  \"password\": \"Password1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "415 - upload con il Content-Type sbagliato",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "avatar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file\": \"questo non e' un multipart\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "**Esegui con il token di un MEMBER.**\n\nHttpMediaTypeNotSupportedException: l'endpoint accetta solo multipart/form-data."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "memberId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "branchId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "movieId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "magazineId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "contributionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "loanId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fineId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
